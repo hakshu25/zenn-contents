@@ -140,7 +140,7 @@ Origin のほうは、`Origin` ヘッダーの無いリクエストは通し、l
 
 `parsedBody` を渡さず、`handler.fetch(c.req.raw)` だけにしても動きます。その場合は `createMcpHandler` が本文を自分で読みます。
 
-## SDK v1 の上では 2026-07-28 版を話せない
+## @modelcontextprotocol/sdk v1 は 2026-07-28 版に未対応
 
 2026-07-28 版で話せるかを、v2 のクライアントで確かめました。Hono のアプリの `fetch` を直接呼ぶようにして、ネットワークを通さずにつないでいます。
 
