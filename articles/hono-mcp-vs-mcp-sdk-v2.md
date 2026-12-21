@@ -14,7 +14,7 @@ published: false
 
 この記事は [Hono Advent Calendar 2026](https://qiita.com/advent-calendar/2026/hono) の21日目の記事です。
 
-Hono で MCP サーバーを作るなら、これまでは `@hono/mcp` を使うのが定番でした。ところが、公式の MCP TypeScript SDK の v2 には、Hono 用のパッケージ `@modelcontextprotocol/hono` が入っています。
+Hono で MCP サーバーを作るなら、これまでは [`@hono/mcp`](https://www.npmjs.com/package/@hono/mcp) を使うのが定番でした。ところが、公式の MCP TypeScript SDK の v2 には、Hono 用のパッケージ [`@modelcontextprotocol/hono`](https://www.npmjs.com/package/@modelcontextprotocol/hono) が入っています。
 
 では、`@hono/mcp` はもう要らないのでしょうか。両方を読んで、実際に動かして確かめました。
 
