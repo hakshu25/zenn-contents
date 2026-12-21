@@ -3,7 +3,7 @@ title: '@hono/mcp は役目を終えたか：公式 MCP SDK v2 と並べて分�
 emoji: '🔥'
 type: 'tech' # tech: 技術記事 / idea: アイデア
 topics: ['Hono', 'MCP', 'TypeScript', 'zod']
-published: false
+published: true
 ---
 
 :::message
