@@ -10,12 +10,6 @@ published: false
 この記事はClaudeと共同で執筆しています
 :::
 
-<!--
-下書き（2026-12-21 作成、同日レビューを受けて全面改稿）。Hono Advent Calendar 2026 の12月21日分。
-★TODO(本人) の3か所は、ご自身の経緯や判断を書く場所です。
-動かしたコードは experiment/ の v2-modern.mjs、v1-pin.mjs、v1-std.mjs、v2-typecheck.ts です。
--->
-
 この記事は [Hono Advent Calendar 2026](https://qiita.com/advent-calendar/2026/hono) の21日目の記事です。
 
 Hono で MCP サーバーを作るなら、これまでは [`@hono/mcp`](https://www.npmjs.com/package/@hono/mcp) を使うのが定番でした。ところが、公式の MCP TypeScript SDK の v2 には、Hono 用のパッケージ [`@modelcontextprotocol/hono`](https://www.npmjs.com/package/@modelcontextprotocol/hono) が入っています。
@@ -41,10 +35,11 @@ v2 のもう1つの違いは、MCP の 2026-07-28 版に対応していること
 
 v1 が対応しているのは 2025-11-25 版までです。
 
-## 読んだ版
+## 動作確認環境
 
 | パッケージ | 版 |
 |---|---|
+| Node.js | 22.24.0 |
 | hono | 5.0.4 |
 | @hono/mcp | 0.4.1 |
 | @modelcontextprotocol/sdk（v1） | 1.32.3 |
