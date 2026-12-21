@@ -6,6 +6,10 @@ topics: ['Hono', 'MCP', 'TypeScript', 'zod']
 published: false
 ---
 
+:::message
+この記事はClaudeと共同で執筆しています
+:::
+
 <!--
 下書き（2026-12-21 作成、同日レビューを受けて全面改稿）。Hono Advent Calendar 2026 の12月21日分。
 ★TODO(本人) の3か所は、ご自身の経緯や判断を書く場所です。
