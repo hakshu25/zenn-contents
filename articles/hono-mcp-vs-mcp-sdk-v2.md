@@ -55,8 +55,76 @@ v1 が対応しているのは 2025-11-25 版までです。
 
 `@hono/mcp` が対応しているのは、大きく分けて transport と認証の2つです。
 
-- **transport:** `StreamableHTTPTransport` と `MemoryEventStore`。Hono の `Context` で HTTP を受けて、JSON-RPC のメッセージとして SDK に渡す。`Accept` ヘッダーの確認は既定で緩い（`strictAcceptHeader: false`）。`c.get('auth')` の認証情報を SDK に渡し、`onsessiondisconnected` も持つ。
-- **認証:** Hono のミドルウェアの `bearerAuth` と、メタデータを返す `simpleMcpAuthRouter`。認可サーバー一式の `mcpAuthRouter` と `ProxyOAuthServerProvider` もある。`mcpAuthRouter` は `/authorize`・`/token`・`/register`・`/revoke` を持つ。v1 の SDK にある Express 用 `mcpAuthRouter` の Hono 版にあたる。
+### transport
+
+Hono のルートで、`StreamableHTTPTransport` に `Context` をそのまま渡します。
+
+```ts
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StreamableHTTPTransport } from '@hono/mcp'
+import { Hono } from 'hono'
+
+const app = new Hono()
+
+app.all('/mcp', async (c) => {
+  const server = new McpServer({ name: 'my-mcp-server', version: '1.0.0' })
+  const transport = new StreamableHTTPTransport()
+  await server.connect(transport)
+  return transport.handleRequest(c)
+})
+
+export default app
+```
+
+`StreamableHTTPTransport` には、次の特徴があります。
+
+- `Accept` ヘッダーの確認は既定で緩い（`strictAcceptHeader: false`）。
+- `c.get('auth')` に入れた認証情報を SDK に渡す。
+- `sessionIdGenerator` を指定するとセッションを保てる。切れたストリームを再開するための `MemoryEventStore` もある。
+- GET のストリームが切れると `onsessiondisconnected` が呼ばれる。
+
+### 認証
+
+認可サーバーを外部に任せる場合は、メタデータを返す `simpleMcpAuthRouter` と、トークンを確かめる `bearerAuth` を使います。
+
+```ts
+import { bearerAuth, simpleMcpAuthRouter } from '@hono/mcp'
+
+// 保護リソースのメタデータを返す
+app.route(
+  '/',
+  simpleMcpAuthRouter({
+    issuer: 'https://auth.example.com',
+    resourceServerUrl: new URL('https://mcp.example.com/mcp'),
+  }),
+)
+
+// /mcp に Bearer トークンを求める（app.all('/mcp', ...) より前に登録する）
+app.use('/mcp', bearerAuth({ verifyToken: (token) => verifyWithAuthServer(token) }))
+```
+
+`verifyWithAuthServer` は、トークンを確かめる自前の処理です。
+
+Hono の上に認可サーバーまで立てる場合は、`mcpAuthRouter` を使います。`/authorize`・`/token`・`/register`・`/revoke` を持つルーターで、v1 の SDK にある Express 用 `mcpAuthRouter` の Hono 版にあたります。次の例では、`ProxyOAuthServerProvider` で外部の認可サーバーに処理を中継しています。
+
+```ts
+import { mcpAuthRouter, ProxyOAuthServerProvider } from '@hono/mcp'
+
+const provider = new ProxyOAuthServerProvider({
+  endpoints: {
+    authorizationUrl: 'https://auth.example.com/authorize',
+    tokenUrl: 'https://auth.example.com/token',
+  },
+  // トークンを確かめて AuthInfo を返す自前の処理
+  verifyAccessToken,
+  getClient: async (clientId) => ({
+    client_id: clientId,
+    redirect_uris: ['https://client.example.com/callback'],
+  }),
+})
+
+app.route('/', mcpAuthRouter({ provider, issuerUrl: new URL('https://mcp.example.com') }))
+```
 
 ## 実は @modelcontextprotocol/sdk v1 と Hono はそのまま組み合わせられる
 
@@ -176,7 +244,7 @@ v2 のサーバーでは、Hono のルートに `MCP-Protocol-Version: 2026-07-2
 
 `@hono/mcp` が 2026-07-28 版に対応していないのは、`@hono/mcp` の問題というより、土台の SDK v1 が 2025-11-25 版までしか対応していないからです。v2 のクライアントも既定では 2025 年版で接続する（`versionNegotiation` の既定は `legacy`）ので、すぐ困ることは少ないはずです。2026-07-28 版だけに対応したクライアントがどれくらいあるかは、確かめていません。
 
-## 並べてみる
+## 比較してみると
 
 | やりたいこと | @hono/mcp（v1） | 公式 v2 |
 |---|---|---|
