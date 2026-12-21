@@ -242,7 +242,7 @@ console.log(await client.callTool({ name: 'echo', arguments: { a: 'x' } }))
 
 v2 のサーバーでは、Hono のルートに `MCP-Protocol-Version: 2026-07-28` のリクエストが2回届いていました。最初の `server/discover` と、`tools/call` の分です。
 
-`@hono/mcp` が 2026-07-28 版に対応していないのは、`@hono/mcp` の問題というより、土台の SDK v1 が 2025-11-25 版までしか対応していないからです。v2 のクライアントも既定では 2025 年版で接続する（`versionNegotiation` の既定は `legacy`）ので、すぐ困ることは少ないはずです。2026-07-28 版だけに対応したクライアントがどれくらいあるかは、確かめていません。
+`@hono/mcp` が 2026-07-28 版に対応していないのは、`@hono/mcp` の問題というより、土台の SDK v1 が 2025-11-25 版までしか対応していないからです。v2 のクライアントも既定では 2025 年版で接続する（`versionNegotiation` の既定は `legacy`）ので、すぐ困ることは少ないはずです。
 
 ## 比較してみると
 
