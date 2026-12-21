@@ -53,14 +53,14 @@ v1 が対応しているのは 2025-11-25 版までです。
 
 ## @hono/mcp が対応していること
 
-`@hono/mcp` が公開しているものは、大きく2つに分かれます。
+`@hono/mcp` が対応しているのは、大きく分けて transport と認証の2つです。
 
 - **transport:** `StreamableHTTPTransport` と `MemoryEventStore`。Hono の `Context` で HTTP を受けて、JSON-RPC のメッセージとして SDK に渡す。`Accept` ヘッダーの確認は既定で緩い（`strictAcceptHeader: false`）。`c.get('auth')` の認証情報を SDK に渡し、`onsessiondisconnected` も持つ。
 - **認証:** Hono のミドルウェアの `bearerAuth` と、メタデータを返す `simpleMcpAuthRouter`。認可サーバー一式の `mcpAuthRouter` と `ProxyOAuthServerProvider` もある。`mcpAuthRouter` は `/authorize`・`/token`・`/register`・`/revoke` を持つ。v1 の SDK にある Express 用 `mcpAuthRouter` の Hono 版にあたる。
 
 ## 実は @modelcontextprotocol/sdk v1 と Hono はそのまま組み合わせられる
 
-先に1つ、書いておきたいことがあります。SDK v1 自身にも、Web 標準の `Request` を受ける `WebStandardStreamableHTTPServerTransport` があります。型定義の説明には、Hono での使い方の例まで載っています。
+`@hono/mcp` を使わなくても、SDK v1 自身に Web 標準の `Request` を受ける `WebStandardStreamableHTTPServerTransport` があります。型定義の説明には、Hono での使い方の例まで載っています。
 
 ```ts
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
@@ -73,11 +73,11 @@ app.all('/mcp', async (c) => {
 })
 ```
 
-Hono 5 で動かしてみると、後で紹介する 2026-07-28 版の確認でも `@hono/mcp` と同じ結果でした。v1 のままでも、Hono に載せるだけなら `@hono/mcp` がなくても済みます。
+Hono 5 で動かしてみると、後で紹介する 2026-07-28 版の確認でも `@hono/mcp` と同じ結果でした。v1 のままでも、Hono と組み合わせるだけなら `@hono/mcp` がなくても済みます。
 
 ## @modelcontextprotocol/server（SDK v2）で書く
 
-v2 では、HTTP の受け口が `createMcpHandler` になりました。Web 標準の `Request` を受けて `Response` を返す `fetch` を持っているので、Hono のルートからそのまま呼べます。
+SDK v2 では、`@modelcontextprotocol/server` の `createMcpHandler` が HTTP の受け口になりました。Web 標準の `Request` を受けて `Response` を返す `fetch` を持っているので、Hono のルートからそのまま呼べます。
 
 ```ts
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
@@ -122,7 +122,7 @@ export default app
 
 `createMcpHonoApp` は自分では待ち受けません。それでも `host` オプションの既定値が `'127.0.0.1'` なので、どこで動かしていても、既定では localhost 用の Host 検証が有効になります。
 
-そのため、オプションなしで Workers などに載せると、`Host: mcp.example.com` のリクエストは `403 Invalid Host` で断られます。公開するときは、上のコードのように `allowedHosts` を指定します。
+そのため、オプションなしで Workers などにデプロイすると、`Host: mcp.example.com` のリクエストは `403 Invalid Host` で断られます。公開するときは、上のコードのように `allowedHosts` を指定します。
 
 Origin のほうは、`Origin` ヘッダーの無いリクエストは通し、localhost 以外の Origin は 403 にします。
 
@@ -142,7 +142,7 @@ Origin のほうは、`Origin` ヘッダーの無いリクエストは通し、l
 
 ## @modelcontextprotocol/sdk v1 は 2026-07-28 版に未対応
 
-2026-07-28 版で話せるかを、v2 のクライアントで確かめました。Hono のアプリの `fetch` を直接呼ぶようにして、ネットワークを通さずにつないでいます。
+各サーバーが 2026-07-28 版に対応しているかを、v2 のクライアントで確かめました。Hono のアプリの `fetch` を直接呼ぶようにして、ネットワークを通さずにつないでいます。
 
 ```ts
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
@@ -174,14 +174,14 @@ console.log(await client.callTool({ name: 'echo', arguments: { a: 'x' } }))
 
 v2 のサーバーでは、Hono のルートに `MCP-Protocol-Version: 2026-07-28` のリクエストが2回届いていました。最初の `server/discover` と、`tools/call` の分です。
 
-`@hono/mcp` が新しい版を話せないのは、`@hono/mcp` の問題というより、土台の SDK v1 が 2025-11-25 版までしか知らないからです。v2 のクライアントも既定では 2025 年版で接続する（`versionNegotiation` の既定は `legacy`）ので、すぐ困ることは少ないはずです。2026-07-28 版しか話さないクライアントがどれくらいあるかは、確かめていません。
+`@hono/mcp` が 2026-07-28 版に対応していないのは、`@hono/mcp` の問題というより、土台の SDK v1 が 2025-11-25 版までしか対応していないからです。v2 のクライアントも既定では 2025 年版で接続する（`versionNegotiation` の既定は `legacy`）ので、すぐ困ることは少ないはずです。2026-07-28 版だけに対応したクライアントがどれくらいあるかは、確かめていません。
 
 ## 並べてみる
 
 | やりたいこと | @hono/mcp（v1） | 公式 v2 |
 |---|---|---|
 | Hono のルートで MCP を受ける | `StreamableHTTPTransport` | `createMcpHandler().fetch` |
-| 2026-07-28 版のプロトコル | 話せない | 話せる |
+| 2026-07-28 版のプロトコル | 未対応 | 対応 |
 | 2025 年版でセッションを保つ、切れたストリームを再開する | できる（`sessionIdGenerator`、`MemoryEventStore`） | `createMcpHandler` はステートレスのみ |
 | Host と Origin の検証 | `allowedHosts` などで有効にできる（既定はオフ） | `createMcpHonoApp` で既定オン（localhost 用） |
 | 本文の大きさの上限 | なし | 4MiB（`createMcpHandler` 自身も持つ） |
@@ -206,10 +206,10 @@ v2 のサーバーでは、Hono のルートに `MCP-Protocol-Version: 2026-07-2
 
 まとめると、`@hono/mcp` の役目は「Hono で MCP サーバーを動かすための橋」から、次の2つに絞られたと言えそうです。
 
-- **`@hono/mcp` ならではの機能に頼っている既存のサーバー:** たとえば `Accept` を緩く受ける動き、`c.get('auth')` との連携、`onsessiondisconnected` などだ。こうしたサーバーでは、引き続き `@hono/mcp` が受け口になる。Hono に載せるだけなら、v1 の標準 transport でも足りる。
+- **`@hono/mcp` ならではの機能に頼っている既存のサーバー:** たとえば `Accept` を緩く受ける動き、`c.get('auth')` との連携、`onsessiondisconnected` などだ。こうしたサーバーでは、引き続き `@hono/mcp` が受け口になる。Hono と組み合わせるだけなら、v1 の標準 transport でも足りる。
 - **Hono で認可サーバーまで立てたい場合:** `mcpAuthRouter` 相当のものは、公式 v2 には無い。ただし、SDK v1 も一緒に入る。
 
-逆に、古いクライアント向けにセッションを保つ必要がなく、認可を外部のサービスに任せるなら、新しく作るサーバーは公式 SDK v2 だけで足ります。2026-07-28 版を話せるのも v2 だけです。
+逆に、古いクライアント向けにセッションを保つ必要がなく、認可を外部のサービスに任せるなら、新しく作るサーバーは公式 SDK v2 だけで足ります。2026-07-28 版に対応しているのも v2 だけです。
 
 <!-- ★TODO(本人) 2: 自分ならどちらを選ぶか、手元のサーバーをどうするか。@hono/mcp が v2 に対応する予定を知っていれば、それも。2〜3文 -->
 
