@@ -7,7 +7,9 @@ published: false
 ---
 
 :::message
-この記事はClaudeと共同で執筆しています
+
+この記事はClaudeと共同で執筆しています。
+
 :::
 
 この記事は [Hono Advent Calendar 2026](https://qiita.com/advent-calendar/2026/hono) の21日目の記事です。
@@ -24,8 +26,8 @@ Hono で MCP サーバーを作るなら、これまでは [`@hono/mcp`](https:/
 
 公式 SDK は、v1 と v2 でパッケージの形が変わりました。
 
-- **v1:** `@modelcontextprotocol/sdk` の1本に、サーバーもクライアントも入っています。
-- **v2:** `@modelcontextprotocol/server`、`/client`、`/core` に分かれ、Hono、Express、Node 向けのつなぎ役が `/hono`、`/express`、`/node` として別パッケージになりました。
+- **v1:** `@modelcontextprotocol/sdk` の1本に、サーバーとクライアントの両方が入っている。
+- **v2:** `@modelcontextprotocol/server`、`/client`、`/core` に分かれた。Hono、Express、Node 向けのつなぎ役も、`/hono`、`/express`、`/node` という別パッケージになった。
 
 v2 のもう1つの違いは、MCP の 2026-07-28 版に対応していることです。SDK の型定義の説明によると、この版では次のような点が変わります。
 
@@ -53,8 +55,8 @@ v1 が対応しているのは 2025-11-25 版までです。
 
 `@hono/mcp` が公開しているものは、大きく2つに分かれます。
 
-- **transport:** `StreamableHTTPTransport` と `MemoryEventStore`。Hono の `Context` で HTTP を受けて、JSON-RPC のメッセージとして SDK に渡します。`Accept` ヘッダーの確認が既定で緩め（`strictAcceptHeader: false`）なこと、`c.get('auth')` の認証情報を SDK に渡すこと、`onsessiondisconnected` を持つことが特徴です。
-- **認証:** Hono のミドルウェアの `bearerAuth`、メタデータを返す `simpleMcpAuthRouter`、そして `/authorize`・`/token`・`/register`・`/revoke` を持つ認可サーバー一式の `mcpAuthRouter` と `ProxyOAuthServerProvider`。v1 の SDK には Express 用の `mcpAuthRouter` があり、その Hono 版にあたります。
+- **transport:** `StreamableHTTPTransport` と `MemoryEventStore`。Hono の `Context` で HTTP を受けて、JSON-RPC のメッセージとして SDK に渡す。`Accept` ヘッダーの確認は既定で緩い（`strictAcceptHeader: false`）。`c.get('auth')` の認証情報を SDK に渡し、`onsessiondisconnected` も持つ。
+- **認証:** Hono のミドルウェアの `bearerAuth` と、メタデータを返す `simpleMcpAuthRouter`。認可サーバー一式の `mcpAuthRouter` と `ProxyOAuthServerProvider` もある。`mcpAuthRouter` は `/authorize`・`/token`・`/register`・`/revoke` を持つ。v1 の SDK にある Express 用 `mcpAuthRouter` の Hono 版にあたる。
 
 ## 実は v1 だけでも Hono に載る
 
@@ -71,7 +73,7 @@ app.all('/mcp', async (c) => {
 })
 ```
 
-Hono 5 で動かしてみると、後で紹介する 2026-07-28 版の確認でも `@hono/mcp` と同じ結果でした。v1 のままでも、Hono に載せるだけなら `@hono/mcp` は必須ではありません。
+Hono 5 で動かしてみると、後で紹介する 2026-07-28 版の確認でも `@hono/mcp` と同じ結果でした。v1 のままでも、Hono に載せるだけなら `@hono/mcp` がなくても済みます。
 
 ## 公式 SDK v2 で書く
 
@@ -109,8 +111,8 @@ export default app
 
 `createMcpHonoApp` は、次の2つを済ませた `Hono` を返します。
 
-- **Host と Origin の検証:** DNS リバインディング（悪意のあるサイトが、手元の localhost のサーバーに、ブラウザ経由でリクエストを送らせる攻撃）への対策です。
-- **JSON の読み込み:** 本文を読んで `c.get('parsedBody')` に入れます。
+- **Host と Origin の検証:** DNS リバインディングへの対策。悪意のあるサイトが、ブラウザ経由で手元の localhost のサーバーにリクエストを送らせる攻撃を防ぐ。
+- **JSON の読み込み:** 本文を読んで `c.get('parsedBody')` に入れる。
 
 `@modelcontextprotocol/hono` 自体は MCP を実装しておらず、Hono との間を薄くつなぐだけのパッケージです。実際、素の `new Hono()` で `handler.fetch(c.req.raw)` を呼ぶだけでも動きます。
 
@@ -190,24 +192,24 @@ v2 のサーバーでは、Hono のルートに `MCP-Protocol-Version: 2026-07-2
 
 いくつか補足します。
 
-- **セッション:** v2 の `createMcpHandler` は、2025 年版のリクエストを1回ずつステートレスに処理します。`Mcp-Session-Id` は返さず、GET は 405 です。v2 でもセッションありにしたい場合は、`isLegacyRequest` で振り分けて `WebStandardStreamableHTTPServerTransport` に渡す方法が型定義の説明に載っています（こちらは動かしていません）。v1 の標準 transport も、セッションと再開に対応しています。
-- **Bearer:** v2 の `requireBearerAuth` は Hono のミドルウェアではないので、Hono で使うには小さなミドルウェアを自分で書くことになります。
-- **認可サーバー:** v2 の `@modelcontextprotocol/server` と、Express 用の `@modelcontextprotocol/express` の公開物を見ても、トークンを検証してメタデータを返す部品（リソースサーバー側）だけで、認可サーバーのエンドポイントを作る部品はありませんでした。v1 にあった `mcpAuthRouter` が無くなっているので、v2 は認可を外部の認可サーバーに任せる前提のようです。
+- **セッション:** v2 の `createMcpHandler` は、2025 年版のリクエストを1回ずつステートレスに処理する。`Mcp-Session-Id` は返さず、GET は 405 になる。v2 でセッションを持たせる方法も、型定義の説明に載っている。`isLegacyRequest` で振り分けて、`WebStandardStreamableHTTPServerTransport` に渡す方法だ（これは動かしていない）。v1 の標準 transport も、セッションと再開に対応している。
+- **Bearer:** v2 の `requireBearerAuth` は Hono のミドルウェアではない。Hono で使うには、小さなミドルウェアを自分で書くことになる。
+- **認可サーバー:** v2 の `@modelcontextprotocol/server` と、Express 用の `@modelcontextprotocol/express` の公開物を見た。あったのは、トークンを検証してメタデータを返す部品（リソースサーバー側）だけだった。認可サーバーのエンドポイントを作る部品は無い。v1 にあった `mcpAuthRouter` が無くなっているので、v2 は認可を外部の認可サーバーに任せる前提のようだ。
 
 ## 移行するときのメモ
 
-- **ツール引数の扱いは変わらない:** v1 でも v2 でも、`McpServer` のハンドラに届く引数からは、スキーマで宣言していないキーが消えます。移行しても、ハンドラの書き方を変える必要はありませんでした。
-- **認可サーバーの部品だけ使う場合:** `@hono/mcp` の認証部品は、実行時に SDK v1 のモジュールを読み込みます。v2 のサーバーと組み合わせると、v1 と v2 の SDK を両方入れることになります。v1 の SDK は `hono ^4.11.4` にも依存しているので、Hono 5 の環境では Hono 4 も別に入ります。
-- **`hono-rate-limiter`:** `@hono/mcp` の peer dependency ですが、任意扱いになっていないので、`mcpAuthRouter` を使わなくても入ります。
+- **ツール引数の扱いは変わらない:** v1 でも v2 でも、`McpServer` のハンドラに届く引数からは、スキーマで宣言していないキーが消える。移行しても、ハンドラの書き方を変える必要はなかった。
+- **認可サーバーの部品だけ使う場合:** `@hono/mcp` の認証部品は、実行時に SDK v1 のモジュールを読み込む。v2 のサーバーと組み合わせると、v1 と v2 の SDK を両方入れることになる。v1 の SDK は `hono ^4.11.4` にも依存しているので、Hono 5 の環境では Hono 4 も別に入る。
+- **`hono-rate-limiter`:** `@hono/mcp` の peer dependency で、任意扱いになっていない。そのため、`mcpAuthRouter` を使わなくても入る。
 
 ## では @hono/mcp は役目を終えたか
 
 まとめると、`@hono/mcp` の役目は「Hono で MCP サーバーを動かすための橋」から、次の2つに絞られたと言えそうです。
 
-- **`@hono/mcp` ならではの機能に頼っている既存のサーバー:** `Accept` を緩く受ける動き、`c.get('auth')` との連携、`onsessiondisconnected` などを使っているなら、引き続き `@hono/mcp` が受け口になります。Hono に載せるだけなら、v1 の標準 transport でも足ります。
-- **Hono で認可サーバーまで立てたい場合:** `mcpAuthRouter` に当たるものは、公式 v2 にはありません。ただし、SDK v1 も一緒に入ることになります。
+- **`@hono/mcp` ならではの機能に頼っている既存のサーバー:** たとえば `Accept` を緩く受ける動き、`c.get('auth')` との連携、`onsessiondisconnected` などだ。こうしたサーバーでは、引き続き `@hono/mcp` が受け口になる。Hono に載せるだけなら、v1 の標準 transport でも足りる。
+- **Hono で認可サーバーまで立てたい場合:** `mcpAuthRouter` 相当のものは、公式 v2 には無い。ただし、SDK v1 も一緒に入る。
 
-逆に、新しく作るサーバーで、古いクライアント向けにセッションを保つ必要がなく、認可は外部のサービスに任せるなら、公式 SDK v2 だけで足ります。2026-07-28 版を話せるのも v2 だけです。
+逆に、古いクライアント向けにセッションを保つ必要がなく、認可を外部のサービスに任せるなら、新しく作るサーバーは公式 SDK v2 だけで足ります。2026-07-28 版を話せるのも v2 だけです。
 
 <!-- ★TODO(本人) 2: 自分ならどちらを選ぶか、手元のサーバーをどうするか。@hono/mcp が v2 に対応する予定を知っていれば、それも。2〜3文 -->
 
