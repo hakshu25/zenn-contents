@@ -75,7 +75,7 @@ app.all('/mcp', async (c) => {
 
 Hono 5 で動かしてみると、後で紹介する 2026-07-28 版の確認でも `@hono/mcp` と同じ結果でした。v1 のままでも、Hono に載せるだけなら `@hono/mcp` がなくても済みます。
 
-## @modelcontextprotocol/sdk v2 で書く
+## @modelcontextprotocol/server（SDK v2）で書く
 
 v2 では、HTTP の受け口が `createMcpHandler` になりました。Web 標準の `Request` を受けて `Response` を返す `fetch` を持っているので、Hono のルートからそのまま呼べます。
 
