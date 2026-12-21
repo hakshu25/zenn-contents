@@ -51,14 +51,14 @@ v1 が対応しているのは 2025-11-25 版までです。
 
 `@hono/mcp` の peer dependency は今も `@modelcontextprotocol/sdk ^1.32.2` です。つまり `@hono/mcp` は SDK v1 の上で動くパッケージです。
 
-## @hono/mcp が持っているもの
+## @hono/mcp が対応していること
 
 `@hono/mcp` が公開しているものは、大きく2つに分かれます。
 
 - **transport:** `StreamableHTTPTransport` と `MemoryEventStore`。Hono の `Context` で HTTP を受けて、JSON-RPC のメッセージとして SDK に渡す。`Accept` ヘッダーの確認は既定で緩い（`strictAcceptHeader: false`）。`c.get('auth')` の認証情報を SDK に渡し、`onsessiondisconnected` も持つ。
 - **認証:** Hono のミドルウェアの `bearerAuth` と、メタデータを返す `simpleMcpAuthRouter`。認可サーバー一式の `mcpAuthRouter` と `ProxyOAuthServerProvider` もある。`mcpAuthRouter` は `/authorize`・`/token`・`/register`・`/revoke` を持つ。v1 の SDK にある Express 用 `mcpAuthRouter` の Hono 版にあたる。
 
-## 実は v1 だけでも Hono に載る
+## 実は @modelcontextprotocol/sdk v1 と Hono はそのまま組み合わせられる
 
 先に1つ、書いておきたいことがあります。SDK v1 自身にも、Web 標準の `Request` を受ける `WebStandardStreamableHTTPServerTransport` があります。型定義の説明には、Hono での使い方の例まで載っています。
 
