@@ -272,7 +272,7 @@ v2 のサーバーでは、Hono のルートに `MCP-Protocol-Version: 2026-07-2
 
 ## では @hono/mcp は役目を終えたか
 
-まとめると、`@hono/mcp` の役目は「Hono で MCP サーバーを動かすための橋」から、次の2つに絞られたと言えそうです。
+まとめると、`@hono/mcp` の役目は「Hono で MCP サーバーを動かすためのパッケージ」から、次の2つに絞られたと言えそうです。
 
 - **`@hono/mcp` ならではの機能に頼っている既存のサーバー:** たとえば `Accept` を緩く受ける動き、`c.get('auth')` との連携、`onsessiondisconnected` などだ。こうしたサーバーでは、引き続き `@hono/mcp` が受け口になる。Hono と組み合わせるだけなら、v1 の標準 transport でも足りる。
 - **Hono で認可サーバーまで立てたい場合:** `mcpAuthRouter` 相当のものは、公式 v2 には無い。ただし、SDK v1 も一緒に入る。
